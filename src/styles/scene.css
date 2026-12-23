@@ -3,7 +3,7 @@
   --amber: #ffb547;
   position: relative;
   width: min(100%, calc((100vh - var(--bar-h) - 48px) * 1400 / 1060));
-  min-width: min(100%, 880px);
+  min-width: min(100%, 640px);
   aspect-ratio: 1400 / 1060;
   margin: 0 auto;
 }
@@ -464,4 +464,64 @@ body:has(#panel[open]) .scene-svg * {
 @keyframes stretch-torso {
   35% { transform: scale(1.02, 1.05); }
   100% { transform: none; }
+}
+
+/* ═════════ «Simular una incidencia» (estado en data-inc; ver src/incident.ts) ═════════ */
+.scene-svg .rack-alarm,
+.scene-svg .room-alarm,
+.scene-svg .inc-bubble,
+.scene-svg .ti {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.scene-svg .room-alarm {
+  fill: #ff3b30;
+}
+.scene-svg[data-inc] .ti { opacity: 1; }
+.scene-svg[data-inc] .ti-idle,
+.scene-svg[data-inc] .cursor { opacity: 0; animation: none; }
+.scene-svg[data-inc='alert'] .ti { fill: #ff8a80; }
+.scene-svg[data-inc='diag'] .ti { fill: #ffd08a; }
+.scene-svg[data-inc='fix'] .ti { fill: #bfe9ff; }
+.scene-svg[data-inc='ok'] .ti { fill: #7dff9b; }
+
+/* Alerta: rack en rojo y pulso lento (0,6 Hz, muy por debajo de los 3 destellos/s de WCAG) */
+.scene-svg[data-inc='alert'] .room-alarm { opacity: 0.22; animation: inc-room 1.6s ease-in-out infinite; }
+.scene-svg[data-inc='diag'] .room-alarm { opacity: 0.1; }
+.scene-svg[data-inc='alert'] .neon text { fill: #ff6961; stroke: #ff453a; }
+.scene-svg[data-inc='alert'] .rack-alarm { opacity: 0.5; animation: inc-rack 1.6s ease-in-out infinite; }
+.scene-svg[data-inc='diag'] .rack-alarm { opacity: 0.38; }
+.scene-svg[data-inc='fix'] .rack-alarm { opacity: 0.12; }
+@keyframes inc-room { 0%, 100% { opacity: 0.08; } 50% { opacity: 0.3; } }
+@keyframes inc-rack { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.6; } }
+.scene-svg[data-inc='alert'] .led,
+.scene-svg[data-inc='diag'] .led { fill: #ff453a; }
+.scene-svg[data-inc='fix'] .led { fill: #ffb547; }
+.scene-svg[data-inc='ok'] .led { fill: #7dff9b; animation: led-seq 1.4s ease-out calc(var(--i) * 45ms) infinite; }
+.scene-svg[data-inc='alert'] .code,
+.scene-svg[data-inc='diag'] .code { fill: #ff6961; }
+.scene-svg[data-inc='ok'] .code { fill: #7dff9b; }
+
+/* El avatar se sobresalta, teclea más rápido y al final saluda */
+.scene-svg[data-inc='alert'] .inc-bubble { opacity: 1; }
+.scene-svg .inc-pop { transform-box: fill-box; transform-origin: 50% 100%; }
+.scene-svg[data-inc='alert'] .inc-pop { animation: inc-pop 0.55s var(--ease-spring) both; }
+@keyframes inc-pop { from { transform: scale(0.2); } to { transform: scale(1); } }
+.scene-svg[data-inc='alert'] .head-inner { transform: translateY(-4px) rotate(-7deg); }
+.scene-svg[data-inc='fix'] .arm-type,
+.scene-svg[data-inc='fix'] .arm-left { animation-duration: 0.16s; }
+.scene-svg[data-inc='ok'] .face,
+.scene-svg[data-inc='ok'] .arm-wave { opacity: 1; }
+.scene-svg[data-inc='ok'] .arm-type { opacity: 0; }
+.scene-svg[data-inc='ok'] .arm-wave { transform-origin: 0% 100%; animation: wave 0.5s ease-in-out infinite alternate; }
+
+/* Resuelto: el escudo confirma */
+.scene-svg[data-inc='ok'] .lock { opacity: 0; }
+.scene-svg[data-inc='ok'] .check,
+.scene-svg[data-inc='ok'] .verified { opacity: 1; }
+.scene-svg[data-inc='ok'] .shield-body { animation: pulse 0.9s ease-in-out infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-svg[data-inc] * { animation: none !important; }
 }

@@ -149,62 +149,189 @@
   white-space: nowrap;
 }
 
-/* ── Tarjeta protagonista: franja a sangre que se expande con el scroll ── */
+/* ── Portada: nombre a la izquierda y sala a la derecha, sobre una franja nocturna a sangre ──
+   La franja lleva data-theme="dark": sus tokens son los oscuros también con el tema claro. */
 .hero {
-  --hero-s0: 0.92; /* escala inicial ≈ ancho del contenido / ancho de la ventana */
-  margin-top: var(--sp-8);
+  color: var(--text);
+  background:
+    radial-gradient(50% 70% at 68% 42%, #14285c 0%, transparent 72%),
+    radial-gradient(40% 50% at 100% 100%, rgb(255 181 71 / 0.07), transparent 70%),
+    #05070f;
 }
-@media (min-width: 768px) {
-  .hero {
-    --hero-s0: 0.86;
-  }
-}
-@media (min-width: 1200px) {
-  .hero {
-    --hero-s0: 0.8;
-  }
+.hero-grid {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) var(--sp-6);
 }
 .hero-band {
   position: relative;
-  padding: clamp(12px, 2.4vw, 36px) 0;
-  border-radius: clamp(20px, 2.4vw, 32px);
-  will-change: transform;
-  background:
-    radial-gradient(60% 70% at 45% 35%, #10204a 0%, transparent 70%),
-    radial-gradient(50% 50% at 85% 90%, rgb(255 181 71 / 0.06), transparent 70%),
-    #05070f;
-  transform-origin: 50% 50%;
 }
 .hero-band .stage {
   background: none;
   box-shadow: none;
   border-radius: 0;
 }
-/* Expansión ligada al scroll: de tarjeta redondeada a franja a sangre */
-@supports (animation-timeline: view()) {
+@media (min-width: 1024px) {
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas: '. stage' 'head stage' 'desc stage' '.. stage';
+    column-gap: var(--sp-6);
+    padding-block: var(--sp-4) var(--sp-5);
+  }
+  .hero-grid .product-head {
+    grid-area: head;
+    display: block;
+    padding: 0;
+  }
+  .hero-grid .ph-icon .monogram {
+    width: 84px;
+    margin-bottom: var(--sp-5);
+  }
+  .hero-grid .ph-name {
+    font-size: clamp(2.75rem, 4.5vw, 4.5rem);
+    text-wrap: balance;
+  }
+  .hero-grid .ph-sub {
+    margin-top: var(--sp-4);
+    font-size: clamp(var(--fs-17), 1.4vw, var(--fs-22));
+  }
+  .hero-grid .ph-desc {
+    grid-area: desc;
+    margin-top: var(--sp-6);
+  }
   .hero-band {
-    animation: hero-expand linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 50%;
+    grid-area: stage;
+    align-self: center;
   }
 }
-/* Solo transform (medido en Chrome con GPU: animar también border-radius repintaba la franja
-   en cada frame y el scroll caía a ~40 fps; así se mantiene a 60). El radio queda fijo. */
-@keyframes hero-expand {
-  from {
-    transform: scale(var(--hero-s0));
-  }
-  to {
-    transform: none;
-  }
+/* La barra se alinea con la portada, más ancha que el resto de la página */
+.bar .bar-inner {
+  max-width: 1560px;
 }
-/* Alternativa sin animation-timeline (IntersectionObserver en main.ts) */
-.hero-band.js-expand {
-  transform: scale(var(--hero-s0));
-  transition: transform 0.8s var(--ease-out);
+.product > .stats {
+  border-top: 0;
 }
-.hero-band.js-expand.is-expanded {
+
+/* Controles de la sala: simulación y luz */
+.stage-controls {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: var(--sp-2);
+}
+.inc-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 7px 18px 7px 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: #ffb547;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  color: #1d1300;
+  font: 700 var(--fs-15) / 1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.inc-btn:hover {
+  background: #ffc46b;
+}
+.inc-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.inc-ico {
+  width: 0;
+  height: 0;
+  border-left: 11px solid currentColor;
+  border-block: 7px solid transparent;
+}
+.is-running .inc-ico {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* Rótulo de la simulación: qué pasa y qué se hace en cada paso */
+.inc-hud {
+  --inc: #ff6961;
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  bottom: 0;
+  width: min(330px, 100%);
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: 18px;
+  background: rgb(12 16 32 / 0.94);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 4px 0 0 var(--inc), 0 16px 40px rgb(0 0 0 / 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out), visibility 0s linear var(--dur-1);
+}
+.inc-hud.is-on {
+  opacity: 1;
+  visibility: visible;
   transform: none;
+  transition: opacity var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out), visibility 0s;
+}
+.inc-hud[data-inc='diag'],
+.inc-hud[data-inc='fix'] {
+  --inc: #ffb547;
+}
+.inc-hud[data-inc='ok'] {
+  --inc: #7dff9b;
+}
+.inc-hud p {
+  margin: 0;
+}
+.inc-hud .inc-tag {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.inc-steps {
+  display: flex;
+  gap: 4px;
+}
+.inc-steps i {
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.18);
+}
+.inc-steps .is-done {
+  background: var(--inc);
+}
+.inc-hud .inc-title {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-22);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--inc);
+}
+.inc-hud .inc-text {
+  margin-top: 2px;
+  font-size: var(--fs-15);
+  line-height: 1.4;
+}
+.inc-hud .inc-cmd {
+  margin-top: var(--sp-3);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #000;
+  font: 500 12px / 1.4 ui-monospace, Menlo, monospace;
+  color: #bfe9ff;
 }
 
 /* Inclinación 3D suave que sigue al puntero (≤ 6°, variables desde scene-fx.ts).
@@ -213,6 +340,7 @@
    un objeto se endereza y solo ese objeto se anima (≈ 60 fps en ambos estados). */
 .stage-tilt {
   transform: none;
+  will-change: transform; /* capa propia en la GPU: la sala no repinta el fondo ni el texto */
   transition: transform 0.6s var(--ease-out);
 }
 .hero-band.is-tilting:not(:has(.scene-svg.has-lit)) .stage-tilt {
@@ -224,10 +352,6 @@
 
 /* Interruptor «Encender la luz» */
 .light-switch {
-  position: absolute;
-  z-index: 5;
-  top: clamp(12px, 2vw, 28px);
-  right: clamp(12px, 2vw, 28px);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -277,11 +401,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-band,
-  .hero-band.js-expand {
-    animation: none !important;
-    transform: none !important;
-  }
   .stage-tilt {
     transform: none !important;
   }
@@ -443,77 +562,110 @@
   overflow: hidden;
 }
 .pcard-art {
-  position: relative;
-  height: 188px;
-  padding: 26px 26px 0;
+  aspect-ratio: 400 / 220;
   background: linear-gradient(135deg, var(--a), var(--b));
   overflow: hidden;
 }
-.pcard-art::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(90% 70% at 20% 0%, rgb(255 255 255 / 0.28), transparent 60%);
-}
-.pcard-window {
-  position: relative;
-  z-index: 1;
+.pcard-art img {
   display: block;
+  width: 100%;
   height: 100%;
-  padding: 12px 14px;
-  border-radius: 14px 14px 0 0;
-  background: rgb(255 255 255 / 0.9);
-  box-shadow: 0 18px 40px rgb(0 0 0 / 0.22);
+  object-fit: cover;
+  object-position: top;
 }
-.pcard-window .dots {
-  display: inline-flex;
-  gap: 5px;
-  vertical-align: middle;
+/* Diagramas: tinta clara sobre una versión oscura del color de la tarjeta */
+.pa {
+  height: 100%;
+  background: rgb(6 10 24 / 0.72);
 }
-.pcard-window .dots i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #d1d1d6;
+.pa-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-sans);
 }
-.pcard-wtitle {
-  margin-left: 10px;
+.pa-svg text {
+  fill: #f5f5f7;
+  text-anchor: middle;
+}
+.pa-svg .pa-t {
+  font-size: 13px;
+  font-weight: 700;
+}
+.pa-svg .pa-s {
   font-size: 11px;
-  font-weight: 600;
-  color: #6e6e73;
-  vertical-align: middle;
+  font-weight: 500;
+  fill: #d5dbea;
 }
-.pcard-window .bars {
-  display: grid;
-  gap: 9px;
-  margin-top: 18px;
+.pa-svg .pa-l,
+.pa-svg .pa-code text {
+  text-anchor: start;
 }
-.pcard-window .bars i {
-  height: 8px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--a), var(--b));
-  opacity: 0.35;
+.pa-code text {
+  font-size: 11.5px;
 }
-.pcard-window .bars i:first-child {
-  opacity: 0.7;
+.pa-big text {
+  font-size: 13px;
 }
-.pcard-chips {
-  position: absolute;
-  z-index: 2;
-  right: 18px;
-  bottom: 16px;
-  display: flex;
-  gap: 6px;
+.pa-svg .pa-key {
+  fill: #ffd08a;
+  font-weight: 700;
 }
-.pcard-chips b {
-  padding: 4px 10px;
-  border-radius: var(--r-pill);
-  background: rgb(28 28 30 / 0.78);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+.pa-svg .pa-dim {
+  fill: #a9b4cc;
+  font-size: 11.5px;
+}
+.pa-node rect,
+.pa-pill rect {
+  fill: rgb(255 255 255 / 0.12);
+  stroke: rgb(255 255 255 / 0.28);
+}
+.pa-hot rect {
+  fill: rgb(255 255 255 / 0.2);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.pa-zone {
+  fill: rgb(255 255 255 / 0.05);
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-dasharray: 4 4;
+}
+.pa-term {
+  fill: rgb(0 0 0 / 0.5);
+  stroke: rgb(255 255 255 / 0.2);
+}
+.pa-dots circle {
+  fill: rgb(255 255 255 / 0.35);
+}
+.pa-cur {
+  fill: #ffd08a;
+}
+.pa-line,
+.pa-flow {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.4);
+  stroke-width: 2;
+}
+/* Los datos recorren las conexiones al señalar la tarjeta (sin bucles de fondo) */
+.pa-flow {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 14 100;
+  stroke-dashoffset: 14;
+}
+.pcard:hover .pa-flow {
+  animation: pa-flow 1.2s linear infinite;
+}
+@keyframes pa-flow {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard:hover .pa-flow {
+    animation: none;
+  }
 }
 .pcard-body {
   display: flex;
@@ -781,5 +933,32 @@
   .v-date {
     margin-left: 0;
     width: 100%;
+  }
+}
+
+/* Portada en móvil: controles y rótulo en su propia fila, sin tapar la sala */
+@media (max-width: 767px) {
+  .hero-band {
+    margin-inline: calc(var(--gutter) * -0.5);
+  }
+  .stage-controls {
+    position: static;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .inc-btn {
+    font-size: var(--fs-12);
+  }
+  .inc-hud {
+    position: static;
+    display: none;
+    width: auto;
+    margin-bottom: var(--sp-4);
+  }
+  .inc-hud.is-on {
+    display: block;
+  }
+  .hero-grid .ph-desc {
+    margin-top: var(--sp-5);
   }
 }

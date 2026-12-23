@@ -35,6 +35,7 @@ let clearLit: () => void = () => {};
 
 function initHover(svg: SVGSVGElement, signal: AbortSignal): void {
   const light = (key: string | null | undefined) => {
+    if (key && svg.dataset.inc) return; // durante la simulación manda la sala entera
     svg.querySelectorAll(':scope > g.is-lit').forEach((g) => g.classList.remove('is-lit'));
     const obj = key ? svg.querySelector(`#obj-${key}`) : null;
     svg.classList.toggle('has-lit', !!obj);
@@ -428,22 +429,11 @@ function initSky(svg: SVGSVGElement): void {
 
 // ─────────────── Fase E · Tarjeta protagonista ───────────────
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-let heroObserver: IntersectionObserver | null = null;
 
 function initHero(svg: SVGSVGElement, signal: AbortSignal): void {
   const band = document.querySelector<HTMLElement>('.hero-band');
   const tilt = document.querySelector<HTMLElement>('.stage-tilt');
   if (!band || !tilt) return;
-
-  // Expansión con el scroll: CSS animation-timeline; si no hay soporte, IntersectionObserver.
-  heroObserver?.disconnect();
-  if (!CSS.supports('animation-timeline: view()') && !reduced() && 'IntersectionObserver' in window) {
-    band.classList.add('js-expand');
-    heroObserver = new IntersectionObserver(([e]) => band.classList.toggle('is-expanded', e.intersectionRatio > 0.45), {
-      threshold: [0, 0.25, 0.45, 0.65, 1],
-    });
-    heroObserver.observe(band);
-  }
 
   // Inclinación 3D (≤ 6°) que sigue al puntero, como un diorama (el bucle se pausa mientras se
   // inclina). Solo con movimiento real del ratón; se endereza y reanuda el bucle al hacer scroll o
@@ -463,7 +453,7 @@ function initHero(svg: SVGSVGElement, signal: AbortSignal): void {
   band.addEventListener(
     'pointermove',
     (e) => {
-      if (reduced() || !isIntentional(e)) return;
+      if (reduced() || svg.dataset.inc || !isIntentional(e)) return;
       band.classList.add('is-tilting');
       window.clearTimeout(idle);
       idle = window.setTimeout(flatten, IDLE);

@@ -4,6 +4,7 @@ import { CVS, UI } from '../i18n.ts';
 import { esc, GITHUB_USER, PDF_HREF } from './html.ts';
 import { appIcon, ICON_ORDER } from './icons.ts';
 import { monogram } from './squircle.ts';
+import { projectArt } from './project-art.ts';
 
 // ── Datos derivados (sin inventar: todo se calcula a partir del JSON) ──
 const months = (j: Job) => {
@@ -46,11 +47,17 @@ export function renderProductHead(lang: Lang): string {
       <span class="ph-note">${esc(p.getCvSub)}</span>
     </div>
   </div>
-  <div class="ph-desc">
+</header>`;
+}
+
+/** Resumen plegado. Va aparte de la cabecera: en móvil, la sala se ve antes que el texto. */
+export function renderDesc(lang: Lang): string {
+  const cv = CVS[lang];
+  const p = UI[lang].product;
+  return `<div class="ph-desc">
     <p id="ph-desc-text" class="ph-desc-text">${esc(cv.summary)}</p>
     <button class="btn-more" type="button" data-more aria-expanded="false" aria-controls="ph-desc-text" data-more-label="${esc(p.more)}" data-less-label="${esc(p.less)}">${esc(p.more)}</button>
-  </div>
-</header>`;
+  </div>`;
 }
 
 // ── 3 · Fila de datos clave ──
@@ -108,13 +115,8 @@ function projectLinks(p: Project, lang: Lang): string {
 
 function projectCard(p: Project, i: number, lang: Lang): string {
   const [a, b] = ART[i % ART.length];
-  const title = p.url ? p.url.replace(/^https?:\/\//, '') : Array.isArray(p.repo) ? p.repo[0] : (p.repo ?? p.id);
   return `<li class="pcard" style="--a:${a};--b:${b}">
-  <div class="pcard-art" aria-hidden="true">
-    <div class="pcard-window"><span class="dots"><i></i><i></i><i></i></span><span class="pcard-wtitle">${esc(title)}</span>
-      <span class="bars"><i style="width:72%"></i><i style="width:54%"></i><i style="width:83%"></i><i style="width:40%"></i></span></div>
-    <span class="pcard-chips">${p.tech.slice(0, 3).map((t) => `<b>${esc(t)}</b>`).join('')}</span>
-  </div>
+  <div class="pcard-art">${projectArt(p, lang)}</div>
   <div class="pcard-body">
     <h3 class="pcard-title">${esc(p.name)}</h3>
     <p class="pcard-desc">${esc(p.description)}</p>

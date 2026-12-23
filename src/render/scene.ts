@@ -249,6 +249,7 @@ function rack(): string {
     <rect x="4" y="6" width="162" height="448" rx="3" fill="#070c18"/>
     <rect x="104" y="18" width="48" height="420" rx="10" fill="${C.cyan}" opacity=".22" filter="url(#f-bloom)"/>
     ${units.join('')}
+    <rect class="rack-alarm" x="4" y="6" width="162" height="448" rx="3" fill="#ff3b30"/>
   </g>
 </g>`;
 }
@@ -472,6 +473,12 @@ function head(): string {
 </g></g>`;
 }
 
+// Aviso sobre la cabeza del avatar (solo visible en «Simular una incidencia»).
+function bubble(): string {
+  const [x, y] = P(6.35, 6.25, 1.0);
+  return `<g class="inc-bubble" transform="translate(${(x - 34).toFixed(1)} ${(y - 158).toFixed(1)})"><g class="inc-pop"><path d="M-17 -20h34a8 8 0 0 1 8 8v22a8 8 0 0 1 -8 8h-8l-2 11 -11 -11h-13a8 8 0 0 1 -8 -8v-22a8 8 0 0 1 8 -8Z" fill="#ff453a"/><path d="M0 -12v13" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="0" cy="10" r="3" fill="#fff"/></g></g>`;
+}
+
 function deskArea(): string {
   const leg = (x: number, y: number) => box(x, y, 0, 0.12, 0.12, 1.2, '#0e172d');
   // Alfombra y mancha de sol en su propia capa (mismo orden de pintado: alfombra → luz → escritorio).
@@ -503,6 +510,7 @@ function deskArea(): string {
   ${avatar()}
   ${box(5.9, 6.75, 1.0, 0.9, 0.14, 1.12, '#22325a')}
   ${head()}
+  ${bubble()}
 </g>`;
 }
 
@@ -537,7 +545,8 @@ function terminal(): string {
     <rect x="0" y="0" width="170" height="120" rx="6" fill="#03101d" opacity=".94" stroke="${C.cyan}" stroke-width="2"/>
     <rect x="0" y="0" width="170" height="18" rx="6" fill="#0d2440"/>
     <circle cx="12" cy="9" r="3.5" fill="#ff6b6b"/><circle cx="24" cy="9" r="3.5" fill="${C.amber}"/><circle cx="36" cy="9" r="3.5" fill="#7dff9b"/>
-    <g font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#bfe9ff">
+    <g class="ti" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700"><text class="ti-line" x="10" y="48"></text><text class="ti-line" x="10" y="74"></text></g>
+    <g class="ti-idle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#bfe9ff">
       <text x="10" y="40"><tspan fill="#7dff9b">$</tspan> whoami</text>
       <text x="10" y="58">daynier</text>
       <text x="10" y="80"><tspan fill="#7dff9b">$</tspan> help</text>
@@ -568,6 +577,7 @@ ${rack()}
 ${poly([[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], 'url(#g-warm)', 'class="room-warm"')}
 ${poly([[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]], 'url(#g-warm)', 'class="room-warm"')}
 ${poly([[0, 0, 0], [0, D, 0], [0, D, H], [0, 0, H]], 'url(#g-warm)', 'class="room-warm"')}
+<polygon class="room-alarm" points="${path2([P(0, D, H), P(0, 0, H), P(W, 0, H), P(W, 0, 0), P(W, D, 0), P(0, D, 0)])}"/>
 </svg>`;
   const pct = (n: number, t: number) => `${((n / t) * 100).toFixed(2)}%`;
   const buttons = SECTION_ORDER.map((id) => {
