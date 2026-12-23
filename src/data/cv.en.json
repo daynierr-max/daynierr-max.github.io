@@ -93,6 +93,13 @@
     {
       "id": "security",
       "name": "Cybersecurity",
+      "plain": [
+        "Spot an attack or unusual behaviour and know how to respond (SIEM, IDS).",
+        "Find weak points in computers and networks before someone exploits them (ethical hacking, vulnerability assessment).",
+        "Keep company data from leaking, including in the cloud (DLP, CASB).",
+        "Protect networks and control who can access what.",
+        "Automate security tasks with Python, Linux and SQL."
+      ],
       "items": [
         "SIEM and IDS (fundamentals)",
         "Threat and vulnerability management",

@@ -36,6 +36,7 @@ interface UI {
   headings: {
     summary: string;
     skills: string;
+    securityPlain: string;
     experience: string;
     projects: string;
     certs: string;
@@ -115,6 +116,7 @@ export const UI: Record<Lang, UI> = {
     headings: {
       summary: 'Perfil profesional',
       skills: 'Habilidades técnicas',
+      securityPlain: 'Qué sé hacer en ciberseguridad',
       experience: 'Experiencia profesional',
       projects: 'Proyectos',
       certs: 'Certificaciones y formación oficial',
@@ -225,6 +227,7 @@ export const UI: Record<Lang, UI> = {
     headings: {
       summary: 'Professional profile',
       skills: 'Technical skills',
+      securityPlain: 'What I can do in cybersecurity',
       experience: 'Professional experience',
       projects: 'Projects',
       certs: 'Certifications & official training',

@@ -36,6 +36,7 @@ test.describe('Leer ahora', () => {
     }
     await expect(sheet).toContainText('Tunstall Televida');
     await expect(sheet).toContainText('ETECSA');
+    await expect(sheet.getByRole('heading', { name: 'Qué sé hacer en ciberseguridad' })).toBeVisible();
     await expect(sheet).not.toContainText('634'); // el teléfono no se publica en la web
     await toggle.click();
     await expect(page.locator('#scene-view')).toBeVisible();

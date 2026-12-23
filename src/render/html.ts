@@ -41,6 +41,13 @@ export function skillGroups(groups: SkillGroup[]): string {
     .join('')}</dl>`;
 }
 
+/** Lista en lenguaje llano de lo que sabe hacer en un área (campo `plain` del JSON). */
+export function plainSkills(groups: SkillGroup[], id: string, title: string): string {
+  const plain = groups.find((g) => g.id === id)?.plain ?? [];
+  if (!plain.length) return '';
+  return `<section class="plain"><h3 class="item-title">${esc(title)}</h3><ul class="bullets">${plain.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></section>`;
+}
+
 export function certItem(c: Certification, lang: Lang): string {
   const pending = /prepar|in preparation/i.test(c.status);
   const meta = [c.issuer, c.date].filter(Boolean).join(' · ');
