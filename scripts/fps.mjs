@@ -58,6 +58,7 @@ const results = [
     await p.mouse.move(b.x + 40, b.y + 80);
     await p.mouse.move(b.x + 60, b.y + 100, { steps: 3 });
   }, undefined, 60), // 1 s: la sala se endereza sola tras 1,2 s con el ratón quieto
+  await measure('simulación (alerta)', (p) => p.locator('[data-incident]').click()),
   await measure('scroll a través de la sala', (p) => p.evaluate(() => scrollTo(0, 0)), 'scroll'),
 ];
 await browser.close();

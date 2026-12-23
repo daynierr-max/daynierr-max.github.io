@@ -17,15 +17,14 @@ Detalle completo en `PLAN_V2_APPSTORE.md`. Se presenta el perfil con el **lengua
 
 ### Estructura de la página (de arriba abajo)
 1. **Barra de cristal** fija (`backdrop-filter: blur(20px) saturate(180%)`): monograma, nombre, ES/EN, claro/oscuro y el botón «Descargar CV» en píldora.
-2. **Cabecera de producto**: icono squircle «DR» de 128–160 px, nombre en display de 48–72 px (peso 700, tracking −0.03em), subtítulo, botón primario «Obtener CV» (PDF) y secundario «Leer ahora» (modo lectura).
+2. **Portada** (`.hero`, franja nocturna a sangre con `data-theme="dark"` en ambos temas). En ≥ 1024 px, dos columnas; en móvil, cabecera → sala → resumen:
+   - **Cabecera de producto**: icono squircle «DR», nombre en display, subtítulo, botón primario «Obtener CV» (PDF) y secundario «Leer ahora» (modo lectura). Debajo, el resumen plegado.
+   - **Sala** (`.hero-band`), entera y visible sin scroll a 1440×900: inclinación ≤ 6° que sigue al puntero, interruptor «Encender la luz» y hotspots como mini-iconos de cristal.
+   - **«Simular una incidencia»** (`src/incident.ts`): 20 s en cuatro pasos (alerta → diagnóstico → arreglo → resuelto). Solo al pulsar, se puede detener y va **siempre rotulada como simulación**: no es un caso real del CV. El estado vive en `data-inc` del SVG.
 3. **Fila de datos clave** en columnas con separadores finos, todo desde el JSON: experiencia 10+ años · certificaciones · ubicación · idiomas · disponibilidad.
-4. **Tarjeta protagonista con la sala**:
-   - Se expande con el scroll (`animation-timeline: view()`, con fallback).
-   - Parallax o inclinación ≤ 6° que sigue al puntero.
-   - Interruptor «Encender la luz» que pasa de noche a amanecer.
-   - Hotspots como mini-iconos de cristal (sin los puntos naranjas).
+4. *(La antigua tarjeta que se expandía con el scroll se retiró: la sala ya está arriba.)*
 5. **Estantería de 8 «apps»** con scroll-snap: Infra y Azure, Ciberseguridad, IA y MCP, Proyectos, Experiencia, Certificaciones, Terminal y Contacto. Cada una abre su hoja con una transición de tarjeta que se expande (View Transitions API, con fallback).
-6. **Vista previa**: carrusel de proyectos con stack en chips y «Ver en GitHub».
+6. **Vista previa**: carrusel de proyectos con stack en chips y «Ver en GitHub». Cada tarjeta lleva una captura real (`node scripts/shots.mjs`) o un diagrama SVG sacado del README o del Bicep del repositorio (`src/render/project-art.ts`). Nada de imágenes de relleno.
 7. **Novedades — Versión 2026**: ASIR en curso, AZ-104 en preparación y último proyecto.
 8. **Historial de versiones**: la experiencia como versiones (`v2014 · ETECSA` … `v2025 · Televida`).
 9. **Información**: tabla final de la ficha, todo real (proveedor, categoría, compatibilidad, idiomas, tamaño real del bundle, ubicación).
@@ -69,7 +68,6 @@ Detalle completo en `PLAN_V2_APPSTORE.md`. Se presenta el perfil con el **lengua
 - Se conservan las micro-interacciones por objeto: saludo, LEDs en secuencia, escudo «verified», cables, RRG, carpetas, chinchetas, cursor y ventana.
 - **Rendimiento del bloque E+F (medido con `npm run fps` en Chrome con GPU; ≥ 55 fps en bucle, hover, inclinación y scroll)**:
   - Nada de `backdrop-filter` sobre la sala animada (chips e interruptor usan cristal semitransparente): desenfocar una escena que cambia cada frame costaba ~15 fps.
-  - La expansión con el scroll anima **solo `transform`** (+ `will-change`); animar `border-radius` repintaba la franja y el scroll caía a ~40 fps.
   - La inclinación 3D es un «diorama»: al inclinarse, el bucle de la sala se pausa; al señalar un objeto se endereza y solo ese objeto se anima. Inclinar una capa que se anima cada frame caía a ~25 fps.
   - Inclinación y resaltado de objetos **solo con movimiento real del ratón** (se ignoran los eventos sin desplazamiento y los 400 ms tras un scroll). El scroll endereza la sala y apaga el resaltado al instante, y tras 1,2 s con el ratón quieto la sala se endereza sola. Antes, hacer scroll con el puntero sobre la sala la dejaba congelada (el navegador dispara `pointerenter` al pasar la sala bajo un ratón quieto). Test de regresión en `tests/wow.spec.ts`.
   - El bloom usa un único filtro (`#f-bloom`) y solo sobre capas de brillo estáticas.

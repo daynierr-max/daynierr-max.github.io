@@ -18,10 +18,10 @@ function jsonStrings(node: unknown, key = ''): string[] {
 
 const pageText = (page: Page) => page.evaluate(() => document.body.textContent!.replace(/\s+/g, ' '));
 
-test('bloques en orden: barra, cabecera, datos, sala, apps, vista previa, novedades, versiones, información, contacto', async ({ page }) => {
+test('bloques en orden: barra, cabecera, sala, datos, apps, vista previa, novedades, versiones, información, contacto', async ({ page }) => {
   await page.goto('/');
   const order = await page.evaluate(() => {
-    const sel = ['.bar', '.product-head', '.stats', '.hero', '.apps', '.preview', '.news', '.versions', '.info', '.contact-card'];
+    const sel = ['.bar', '.product-head', '.hero-band', '.stats', '.apps', '.preview', '.news', '.versions', '.info', '.contact-card'];
     const els = sel.map((s) => document.querySelector(s));
     return { found: els.map((e) => !!e), sorted: els.every((e, i) => i === 0 || !!(els[i - 1]!.compareDocumentPosition(e!) & Node.DOCUMENT_POSITION_FOLLOWING)) };
   });
@@ -55,6 +55,24 @@ test('1440×900: nombre, puesto y «Obtener CV» visibles sin scroll', async ({ 
     await expect(loc).toBeInViewport({ ratio: 1 });
   }
   expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test('1440×900: la sala entera y la simulación se ven sin scroll', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.stage')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('[data-incident]')).toBeInViewport({ ratio: 1 });
+});
+
+test('cada proyecto tiene su imagen: captura que carga o diagrama', async ({ page }) => {
+  for (const lang of ['es', 'en']) {
+    await page.goto(`/?lang=${lang}`);
+    const cards = page.locator('.pcard');
+    await expect(cards).toHaveCount(cvEs.projects.length);
+    for (const c of await cards.all()) await expect(c.locator('.pcard-art img, .pcard-art svg')).toHaveCount(1);
+    const img = page.locator('.pcard-art img');
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(800);
+  }
 });
 
 test('390×844: sin scroll horizontal en ES y EN', async ({ page }) => {
@@ -102,6 +120,7 @@ test('cada app de la estantería abre su sección', async ({ page }) => {
   for (const [id, title] of [['infra', 'Infraestructura y Azure'], ['terminal', 'Terminal'], ['contact', '¿Hablamos?']]) {
     await page.locator(`.app[data-open="${id}"]`).click();
     await expect(page.locator('#panel-title')).toHaveText(title);
+    await expect(page.locator('#panel')).toBeVisible(); // el título se escribe un instante antes de abrirse la hoja
     await page.keyboard.press('Escape');
     await expect(page.locator('.app[data-open="' + id + '"]')).toBeFocused();
   }

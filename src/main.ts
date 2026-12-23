@@ -5,6 +5,7 @@ import { renderShell } from './render/shell.ts';
 import { renderPanel } from './render/panels.ts';
 import { mountTerminal } from './terminal.ts';
 import { initSceneFx } from './scene-fx.ts';
+import { initIncident, stopIncident } from './incident.ts';
 
 const LANG_KEY = 'cv-lang';
 const THEME_KEY = 'cv-theme';
@@ -60,6 +61,7 @@ function isRecruiter(): boolean {
 
 function syncRecruiter(focus = false): void {
   const on = isRecruiter();
+  if (on) stopIncident();
   $('#scene-view').hidden = on;
   $('#recruiter-view').hidden = !on;
   const btn = $('#recruiter-toggle');
@@ -79,6 +81,7 @@ function setLang(next: Lang, keepFocus = false): void {
   if (panel?.open) panel.close();
   $('#app').innerHTML = renderShell(lang);
   initSceneFx();
+  initIncident(lang);
   watchCtas();
   fillBundleSize();
   syncRecruiter();
@@ -189,6 +192,7 @@ function zoomOut(): void {
 }
 
 function openPanel(id: SectionId, trigger: HTMLElement): void {
+  stopIncident();
   const dialog = $<HTMLDialogElement>('#panel');
   const { kicker, title, body } = renderPanel(id, lang);
   $('#panel-kicker').textContent = kicker;
@@ -356,6 +360,7 @@ function init(): void {
   else {
     lang = 'es';
     initSceneFx();
+    initIncident(lang);
   }
   syncRecruiter();
   watchCtas();

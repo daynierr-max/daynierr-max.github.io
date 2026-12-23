@@ -4,7 +4,7 @@ import { CVS, UI } from '../i18n.ts';
 import { esc, PDF_HREF } from './html.ts';
 import { renderRecruiter } from './recruiter.ts';
 import { renderScene } from './scene.ts';
-import { renderApps, renderContact, renderInfo, renderNews, renderPreview, renderProductHead, renderStats, renderVersions } from './product.ts';
+import { renderApps, renderContact, renderDesc, renderInfo, renderNews, renderPreview, renderProductHead, renderStats, renderVersions } from './product.ts';
 import { monogram } from './squircle.ts';
 
 // Iconos del conmutador de tema (trazos propios, estilo línea).
@@ -28,19 +28,23 @@ export function renderShell(lang: Lang): string {
 </header>
 <main id="main" tabindex="-1">
   <div id="scene-view">
-   <div class="product">
+   <div class="hero" data-theme="dark"><div class="hero-grid">
     ${renderProductHead(lang)}
-    ${renderStats(lang)}
-   </div>
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero-band" aria-labelledby="hero-title">
       <h2 id="hero-title" class="sr-only">${esc(ui.product.sceneTitle)}</h2>
       <p class="sr-only">${esc(ui.sceneLabel)}</p>
-      <div class="hero-band">
-        <div class="stage-tilt">${renderScene(lang)}</div>
+      <div class="stage-tilt">${renderScene(lang)}</div>
+      <div class="inc-hud" aria-hidden="true"><p class="inc-tag"><span>${esc(ui.incident.tag)}</span><span class="inc-steps"><i></i><i></i><i></i><i></i></span></p><p class="inc-title"></p><p class="inc-text"></p><p class="inc-cmd"></p></div>
+      <p class="inc-live sr-only" role="status"></p>
+      <div class="stage-controls">
+        <button class="inc-btn" type="button" data-incident><span class="inc-ico" aria-hidden="true"></span><span class="inc-label">${esc(ui.incident.run)}</span></button>
         <button class="light-switch" type="button" role="switch" aria-checked="false" data-light><span class="ls-track" aria-hidden="true"><span class="ls-knob"></span></span><span class="ls-text">${esc(ui.product.lightOn)}</span></button>
       </div>
     </section>
+    ${renderDesc(lang)}
+   </div></div>
    <div class="product">
+    ${renderStats(lang)}
     ${renderApps(lang)}
     ${renderPreview(lang)}
     ${renderNews(lang)}

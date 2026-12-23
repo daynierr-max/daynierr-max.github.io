@@ -30,28 +30,6 @@ test.describe('Ilustración', () => {
 });
 
 test.describe('Tarjeta protagonista', () => {
-  test('se expande con el scroll (animation-timeline: view())', async ({ page }) => {
-    await page.goto('/');
-    expect(await band(page).evaluate((el) => getComputedStyle(el).animationTimeline)).toContain('view');
-    const vw = await page.evaluate(() => document.documentElement.clientWidth);
-    await page.evaluate(() => scrollTo(0, 0));
-    const w0 = (await band(page).boundingBox())!.width;
-    await band(page).evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    await expect.poll(async () => (await band(page).boundingBox())!.width).toBeGreaterThan(vw - 2);
-    expect(w0).toBeLessThan(vw - 20); // al principio es una tarjeta más estrecha
-  });
-
-  test('alternativa sin animation-timeline: IntersectionObserver', async ({ page }) => {
-    await page.addInitScript(() => {
-      const orig = CSS.supports.bind(CSS);
-      CSS.supports = ((a: string, b?: string) => (/animation-timeline/.test(a + (b ?? '')) ? false : b ? orig(a, b) : orig(a))) as typeof CSS.supports;
-    });
-    await page.goto('/');
-    await expect(band(page)).toHaveClass(/js-expand/);
-    await band(page).evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    await expect(band(page)).toHaveClass(/is-expanded/);
-  });
-
   test('inclinación con el puntero: como mucho 6°, y vuelve a 0 al salir', async ({ page }) => {
     await page.goto('/');
     await band(page).evaluate((el) => el.scrollIntoView({ block: 'center' }));
@@ -118,8 +96,9 @@ test.describe('Scroll con el puntero encima de la sala (regresión)', () => {
     await band(page).evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(500); // fuera del margen de gracia del scroll
     const box = (await band(page).boundingBox())!;
-    await page.mouse.move(box.x + 200, 300);
-    await page.mouse.move(box.x + 260, 340, { steps: 4 });
+    // esquina vacía de la franja: encima de un objeto se activaría su resaltado
+    await page.mouse.move(box.x + 30, box.y + 40);
+    await page.mouse.move(box.x + 70, box.y + 60, { steps: 4 });
     await expect(band(page)).toHaveClass(/is-tilting/);
     await expect(band(page)).not.toHaveClass(/is-tilting/, { timeout: 3000 });
     expect(await paused(page)).toBe(0);
@@ -130,8 +109,9 @@ test.describe('Scroll con el puntero encima de la sala (regresión)', () => {
     await band(page).evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(500);
     const box = (await band(page).boundingBox())!;
-    await page.mouse.move(box.x + 200, 300);
-    await page.mouse.move(box.x + 260, 340, { steps: 4 });
+    // esquina vacía de la franja: encima de un objeto se activaría su resaltado
+    await page.mouse.move(box.x + 30, box.y + 40);
+    await page.mouse.move(box.x + 70, box.y + 60, { steps: 4 });
     await expect(band(page)).toHaveClass(/is-tilting/);
     await page.mouse.wheel(0, 60);
     await expect(band(page)).not.toHaveClass(/is-tilting/, { timeout: 800 });
@@ -189,7 +169,7 @@ test.describe('Hojas', () => {
 });
 
 test.describe('Movimiento reducido', () => {
-  test('sin parallax, sin expansión y sin transiciones de hoja', async ({ page }) => {
+  test('sin parallax y sin transiciones de hoja', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     expect(await band(page).evaluate((el) => getComputedStyle(el).transform)).toBe('none');
