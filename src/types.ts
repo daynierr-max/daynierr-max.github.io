@@ -9,6 +9,8 @@ export interface Profile {
 export interface SkillGroup {
   id: string;
   name: string;
+  /** Qué sabe hacer, en lenguaje llano, para quien no es técnico. */
+  plain?: string[];
   items: string[];
 }
 

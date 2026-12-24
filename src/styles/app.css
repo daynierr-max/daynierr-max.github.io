@@ -260,6 +260,9 @@ dialog#panel::backdrop {
   color: var(--text-2);
   font-size: var(--fs-15);
 }
+.plain {
+  margin: 0 0 var(--sp-5);
+}
 .contact-list {
   list-style: none;
   padding: 0;

@@ -1,7 +1,7 @@
 // Modo reclutador: el CV clásico, en HTML semántico y una sola columna.
 import type { Lang } from '../types.ts';
 import { CVS, UI } from '../i18n.ts';
-import { certItem, contactList, esc, jobItem, projectItem, skillGroups } from './html.ts';
+import { certItem, contactList, esc, jobItem, plainSkills, projectItem, skillGroups } from './html.ts';
 
 export function renderRecruiter(lang: Lang): string {
   const cv = CVS[lang];
@@ -16,7 +16,7 @@ export function renderRecruiter(lang: Lang): string {
   </header>
   <section aria-labelledby="r-summary"><h2 id="r-summary">${esc(h.summary)}</h2><p>${esc(cv.summary)}</p></section>
   <section aria-labelledby="r-exp"><h2 id="r-exp">${esc(h.experience)}</h2><ol class="list">${cv.experience.map(jobItem).join('')}</ol></section>
-  <section aria-labelledby="r-skills"><h2 id="r-skills">${esc(h.skills)}</h2>${skillGroups(cv.skills)}</section>
+  <section aria-labelledby="r-skills"><h2 id="r-skills">${esc(h.skills)}</h2>${plainSkills(cv.skills, 'security', h.securityPlain)}${skillGroups(cv.skills)}</section>
   <section aria-labelledby="r-proj"><h2 id="r-proj">${esc(h.projects)}</h2><ul class="list">${cv.projects.map((p) => projectItem(p, lang)).join('')}</ul></section>
   <section aria-labelledby="r-certs"><h2 id="r-certs">${esc(h.certs)}</h2><ul class="list">${cv.certifications.map((c) => certItem(c, lang)).join('')}</ul></section>
   <section aria-labelledby="r-edu"><h2 id="r-edu">${esc(h.education)}</h2><ul class="list">${cv.education

@@ -68,6 +68,7 @@ test.describe('Hotspots de la escena', () => {
     await page.goto('/');
     await hotspot(page, 'security').click();
     await expect(page.locator('#panel-body')).toContainText('Google Cybersecurity Professional Certificate');
+    await expect(page.locator('#panel-body').getByRole('heading', { name: 'Qué sé hacer en ciberseguridad' })).toBeVisible();
     await expect(panel(page)).toBeVisible(); // el texto se carga un instante antes de abrirse la hoja
     await page.keyboard.press('Escape');
     await expect(panel(page)).toBeHidden();

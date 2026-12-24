@@ -36,7 +36,10 @@ test('abrir una hoja, leer el CV o cambiar de idioma la detiene', async ({ page 
   await btn(page).click();
   await page.locator('.app[data-open="infra"]').click();
   await expect(scene(page)).not.toHaveAttribute('data-inc');
+  // La ficha se abre con una transición: sin esperar, Escape puede llegar antes.
+  await expect(page.locator('#panel')).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(page.locator('#panel')).toBeHidden();
   await btn(page).click();
   await page.locator('#lang-toggle').click();
   await expect(scene(page)).not.toHaveAttribute('data-inc');

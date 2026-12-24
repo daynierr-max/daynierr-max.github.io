@@ -1,7 +1,7 @@
 // Contenido de cada panel de la escena, generado desde el JSON del CV.
 import type { Lang, SectionId } from '../types.ts';
 import { CVS, UI } from '../i18n.ts';
-import { certItem, contactList, esc, jobItem, projectItem, skillGroups } from './html.ts';
+import { certItem, contactList, esc, jobItem, plainSkills, projectItem, skillGroups } from './html.ts';
 
 const pick = <T extends { id: string }>(xs: T[], ids: string[]) => xs.filter((x) => ids.includes(x.id));
 const sub = (title: string, body: string) => `<section class="sub"><h3 class="sub-title">${esc(title)}</h3>${body}</section>`;
@@ -29,6 +29,7 @@ ${sub(h.certs, certs(/AZ-104|IFCT/))}`;
       break;
     case 'security':
       body = `<p class="verified-badge"><span aria-hidden="true">✔</span> Google Cybersecurity Professional Certificate · ${esc(ui.verified)}</p>
+${plainSkills(cv.skills, 'security', h.securityPlain)}
 ${skillGroups(pick(cv.skills, ['security']))}
 ${sub(h.certs, certs(/Cyber|Cisco/))}`;
       break;

@@ -93,6 +93,13 @@
     {
       "id": "security",
       "name": "Ciberseguridad",
+      "plain": [
+        "Detectar un ataque o un comportamiento extraño y saber cómo responder (SIEM, IDS).",
+        "Encontrar puntos débiles en equipos y redes antes de que alguien los aproveche (hacking ético, análisis de vulnerabilidades).",
+        "Evitar que se filtren datos de la empresa, también en la nube (DLP, CASB).",
+        "Proteger redes y controlar quién accede a qué.",
+        "Automatizar tareas de seguridad con Python, Linux y SQL."
+      ],
       "items": [
         "SIEM e IDS (nivel fundamentos)",
         "Gestión de amenazas y vulnerabilidades",
